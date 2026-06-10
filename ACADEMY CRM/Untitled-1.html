@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Innolead CRM - ReadME File</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Roboto', Arial, sans-serif;
+            line-height: 1.5;
+            color: #1a1a2e;
+            background: white;
+            padding: 40px;
+        }
+
+        /* Print-specific styles */
+        @media print {
+            body {
+                padding: 0.5in;
+                font-size: 11pt;
+            }
+            .page-break {
+                page-break-before: always;
+            }
+            h2, h3 {
+                page-break-after: avoid;
+            }
+            table, .code-block {
+                page-break-inside: avoid;
+            }
+        }
+
+        /* Header styling */
+        .header {
+            text-align: center;
+            border-bottom: 3px solid #1e3a8a;
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+
+        .logo {
+            font-size: 48px;
+            margin-bottom: 10px;
+        }
+
+        h1 {
+            font-size: 32px;
+            color: #1e3a8a;
+            letter-spacing: -0.5px;
+        }
+
+        .tagline {
+            font-size: 18px;
+            color: #334155;
+            margin-top: 10px;
+            font-style: italic;
+        }
+
+        /* Section styling */
+        h2 {
+            font-size: 22px;
+            color: #0f172a;
+            border-left: 5px solid #1e3a8a;
+            padding-left: 15px;
+            margin: 25px 0 15px 0;
+        }
+
+        h3 {
+            font-size: 18px;
+            color: #1e293b;
+            margin: 15px 0 10px 0;
+        }
+
+        /* Feature grid */
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin: 15px 0;
+        }
+
+        .feature-card {
+            background: #f8fafc;
+            border-left: 3px solid #2563eb;
+            padding: 12px 15px;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .feature-card strong {
+            color: #1e3a8a;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        /* Tables */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+        }
+
+        th, td {
+            border: 1px solid #cbd5e1;
+            padding: 10px 12px;
+            text-align: left;
+        }
+
+        th {
+            background: #1e3a8a;
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background: #f8fafc;
+        }
+
+        /* Code blocks */
+        .code-block {
+            background: #0f172a;
+            color: #e2e8f0;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            overflow-x: auto;
+            margin: 15px 0;
+        }
+
+        /* Steps */
+        .step-list {
+            list-style: none;
+            counter-reset: step-counter;
+            margin: 15px 0;
+        }
+
+        .step-list li {
+            counter-increment: step-counter;
+            margin-bottom: 12px;
+            padding-left: 35px;
+            position: relative;
+        }
+
+        .step-list li::before {
+            content: counter(step-counter);
+            background: #1e3a8a;
+            color: white;
+            font-weight: bold;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            position: absolute;
+            left: 0;
+            top: 0;
+            font-size: 12px;
+        }
+
+        /* Badges */
+        .badge {
+            background: #dcfce7;
+            color: #166534;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            display: inline-block;
+        }
+
+        /* Footer */
+        .footer {
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid #cbd5e1;
+            text-align: center;
+            font-size: 12px;
+            color: #64748b;
+        }
+
+        /* Stage pills */
+        .stage-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 15px 0;
+        }
+
+        .stage {
+            background: #e2e8f0;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+        }
+
+        .stage.closed {
+            background: #bbf7d0;
+        }
+
+        hr {
+            margin: 20px 0;
+            border: none;
+            border-top: 1px solid #e2e8f0;
+        }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <div class="logo"></div>
+    <h1>Innolead CRM & Opportunity Tracker</h1>
+    <div class="tagline">A modern Customer Relationship Management and Opportunity Tracking platform</div>
+</div>
+
+<!-- Overview Section -->
+<h2> Overview</h2>
+<p>Innolead CRM is a full-stack platform that enables teams to manage customer accounts, track sales opportunities across pipeline stages, log client interactions, monitor opportunity lead progress, and visualize performance through dashboards.</p>
+<p><span class="badge">Streamlit</span> <span class="badge">Backend: FastAPI + Streamlit database</span> <span class="badge">Optional: Power Apps & SharePoint</span></p>
+
+<!-- Features Section -->
+<h2> Key Features</h2>
+
+<div class="feature-grid">
+    <div class="feature-card">
+        <strong> User Management</strong>
+        Secure login system with optional role-based access
+    </div>
+    <div class="feature-card">
+        <strong> Account Management</strong>
+        Create and manage client/company accounts with key contact details
+    </div>
+    <div class="feature-card">
+        <strong> Opportunity Tracking</strong>
+        Track deals through stages (Lead → Qualified → Proposal → Closed)
+    </div>
+    <div class="feature-card">
+        <strong> Activity Logging</strong>
+        Record calls, meetings, emails, and follow-ups per account
+    </div>
+    <div class="feature-card">
+        <strong> Dashboard & Analytics</strong>
+        Pipeline performance, revenue projections, deadline monitoring
+    </div>
+</div>
+
+<!-- System Architecture -->
+<h2> System Architecture</h2>
+<table>
+    <tr><th>Layer</th><th>Technology</th></tr>
+    <tr><td>Frontend</td><td>Streamlit</td></tr>
+    <tr><td>Backend</td><td>FastAPI (Python), SQLAlchemy ORM</td></tr>
+    <tr><td>Database</td><td>Python in-built</In-built></td></tr>
+</table>
+
+<!-- Installation -->
+<h2> Installation & Setup</h2>
+
+<ul class="step-list">
+    <li><strong>Clone the repository</strong><br><code>git clone https://github.com/your-repo/innolead-crm.git</code></li>
+    <li><strong>Backend Setup</strong><br>Run <code>pip install -r requirements.txt</code> then <code>uvicorn main:app --reload</code><br>Backend available at: <code>http://127.0.0.1:8000</code></li>
+    <li><strong>Frontend Setup</strong><br>Open <code>index.html</code> in your browser or use a live server</li>
+    <li><strong>Database Setup</strong><br>Configure <code>db.py</code> and run <code>Base.metadata.create_all(bind=engine)</code></li>
+</ul>
+
+<!-- How to Use -->
+<h2> How to Use the Platform</h2>
+
+<h3> Login</h3>
+<p>Open the application and enter your credentials to access the dashboard.</p>
+
+<h3> Managing Accounts</h3>
+<p>Navigate to <strong>Accounts</strong> → Click <strong>Add Account</strong> → Fill in company details → Save</p>
+
+<h3> Tracking Opportunities</h3>
+<p>Go to <strong>Opportunities</strong> → Click <strong>Add Opportunity</strong> → Assign Account, Deal Value, Stage, and Expected Close Date → Save</p>
+
+<h3> Logging Activities</h3>
+<p>Open an <strong>Account</strong> or <strong>Opportunity</strong> → Click <strong>Add Activity</strong> → Select type (Call/Meeting/Email) → Add notes and date → Save</p>
+
+<h3> Viewing Dashboard</h3>
+<p>Access the Dashboard to view total opportunities, revenue pipeline, deadlines, and performance metrics.</p>
+
+<!-- Opportunity Stages -->
+<h2> Opportunity Stages</h2>
+<div class="stage-container">
+    <span class="stage">1. Lead</span>
+    <span class="stage">2. Qualified</span>
+    <span class="stage">3. Proposal</span>
+    <span class="stage">4. Negotiation</span>
+    <span class="stage closed">5. Closed Won</span>
+    <span class="stage closed">6. Closed Lost</span>
+</div>
+
+<!-- Best Practices -->
+<h2> Best Practices</h2>
+<ul>
+    <li>Regularly update opportunity stages</li>
+    <li>Log all client interactions</li>
+    <li>Keep account data clean and consistent</li>
+    <li>Use dashboards to guide decision-making</li>
+</ul>
+
+<!-- Future Improvements -->
+<h2>🛠️ Future Improvements</h2>
+<ul>
+    <li>Email notifications & reminders</li>
+    <li>AI-based sales predictions</li>
+    <li>Mobile responsiveness</li>
+    <li>Advanced reporting (Power BI integration)</li>
+</ul>
+
+<!-- Footer -->
+<div class="footer">
+    <p><strong>Innolead CRM</strong> — Opportunity Tracking Tool</p>
+    <p> <strong>Author:</strong> Aobakwe Elvis</p>
+</div>
+
+</body>
+</html>

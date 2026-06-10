@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Innolead CRM · Contacts & Companies</title>
+    <meta name="description" content="Unified CRM view: manage contacts and companies in one place with advanced filtering.">
+    
+    <!-- External CSS & Fonts -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav class="glass-nav" id="mainNav">
+    <div class="nav-logo"><img src="logo.png" alt="Innolead Logo" width="140" onerror="this.style.display='none'"></div>
+    <div class="nav-links">
+            <a href="index.html" class="nav-link ">Home</a>
+            <a href="products.html" class="nav-link">Products</a>
+            <a href="contacts&companies.html" class="nav-link active">Contacts</a>
+            <a href="quotations.html" class="nav-link">Quotations</a>
+            <a href="opportunites.html" class="nav-link">Opportunities</a>
+        </div>
+    <div class="profile-avatar"><i class="fas fa-user-circle"></i><span class="profile-name">Admin</span></div>
+</nav>
+
+<main class="crm-container">
+    <div class="page-header">
+        <h1><i class="fas fa-address-book"></i> Contacts & Companies <span>Unified CRM</span></h1>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs">
+        <button class="tab-btn active" data-tab="contacts"><i class="fas fa-user-friends"></i> Contacts</button>
+        <button class="tab-btn" data-tab="companies"><i class="fas fa-building"></i> Companies</button>
+    </div>
+
+    <!-- Stats & Filters Bar -->
+    <div class="stats-bar">
+        <div class="total-badge"><strong id="totalCount">0</strong> <span id="totalLabel">contacts</span></div>
+        <div class="filter-actions">
+            <div class="search-box"><i class="fas fa-search"></i><input type="text" id="searchInput" placeholder="Search..."></div>
+            <select id="typeFilter" class="filter-select"><option value="all">All Types</option><option value="Technology">Technology</option><option value="Finance">Finance</option><option value="Healthcare">Healthcare</option><option value="Consulting">Consulting</option></select>
+            <select id="managerFilter" class="filter-select"><option value="all">All Managers</option><option value="Tshegofatso Dithebe">Tshegofatso Dithebe</option><option value="Kitso Matshego">Kitso Matshego</option></select>
+            <button class="btn-clear" id="clearFiltersBtn"><i class="fas fa-times"></i> Clear</button>
+            <button class="btn-primary" id="addNewBtn"><i class="fas fa-plus"></i> Add New</button>
+            <button class="btn-outline" id="exportBtn"><i class="fas fa-download"></i> Export</button>
+        </div>
+    </div>
+
+    <!-- Alphabet Filter -->
+    <div class="alphabet-filter">
+        <span class="alpha-label"><i class="fas fa-filter"></i> FILTER:</span>
+        <div class="alpha-btn alpha-all" data-letter="ALL">ALL</div>
+        <div id="alphabetButtons"></div>
+    </div>
+
+    <!-- Table -->
+    <div class="table-wrapper">
+        <table class="data-table" id="dataTable">
+            <thead id="tableHeader"></thead>
+            <tbody id="tableBody"></tbody>
+        </table>
+    </div>
+</main>
+
+<div id="toastContainer" class="toast-container"></div>
+
+<!-- Add/Edit Modal -->
+<div id="itemModal" class="modal">
+    <div class="modal-card">
+        <h3 id="modalTitle"><i class="fas fa-plus-circle"></i> Add Contact</h3>
+        <form id="itemForm">
+            <input type="hidden" id="itemId">
+            <div id="modalFields"></div>
+            <div class="modal-actions">
+                <button type="button" class="btn-outline" id="closeModalBtn">Cancel</button>
+                <button type="submit" class="btn-primary">Save</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    // ============================================
+    // SEPARATE JAVASCRIPT BLOCK - Unified CRM Logic
+    // ============================================
+    
+    (function() {
+        // ---------- DATA ----------
+        let contacts = [
+            { id: 1, fullName: "Tshegofatso Dithebe", company: "Innolead Academy", jobTitle: "Head of Academy", email: "tdithebe@innolead.com", mobile: "+1 415 789 2345", type: "Consulting", segment: "Enterprise", accountManager: "Kitso Matshego", recentAction: "Training booked · 2d ago", firstLetter: "T" },
+            { id: 2, fullName: "Marcus Thompson", company: "Brightwave AI", jobTitle: "CTO", email: "marcus@brightwave.ai", mobile: "+1 512 677 8901", type: "Technology", segment: "Startup", accountManager: "Tshegofatso Dithebe", recentAction: "Contract signed · 5d ago", firstLetter: "M" }
+        ];
+        
+        let companies = [
+            { id: 1, name: "Brightwave AI", type: "Technology", managers: ["Tshegofatso Dithebe"], notes: "Strategic AI partnership. High growth potential.", recentAction: "Quote sent · $45,000 · 2d ago", firstLetter: "B" }
+        ];
+        
+        let currentTab = "contacts";
+        let activeLetter = "ALL";
+        let searchQuery = "";
+        let selectedType = "all";
+        let selectedManager = "all";
+        let nextContactId = 3;
+        let nextCompanyId = 2;
+        
+        // DOM Elements
+        const tableBody = document.getElementById("tableBody");
+        const tableHeader = document.getElementById("tableHeader");
+        const totalCountSpan = document.getElementById("totalCount");
+        const totalLabel = document.getElementById("totalLabel");
+        const searchInput = document.getElementById("searchInput");
+        const typeFilter = document.getElementById("typeFilter");
+        const managerFilter = document.getElementById("managerFilter");
+        const clearFiltersBtn = document.getElementById("clearFiltersBtn");
+        const addNewBtn = document.getElementById("addNewBtn");
+        const exportBtn = document.getElementById("exportBtn");
+        const modal = document.getElementById("itemModal");
+        const modalTitle = document.getElementById("modalTitle");
+        const modalFields = document.getElementById("modalFields");
+        const itemForm = document.getElementById("itemForm");
+        const closeModalBtn = document.getElementById("closeModalBtn");
+        
+        // Helper Functions
+        function escapeHtml(str) { if (!str) return ''; return str.replace(/[&<>]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;'})[m]); }
+        
+        function showToast(msg, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.innerHTML = `<i class="fas ${type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'}"></i> ${msg}`;
+            container.appendChild(toast);
+            setTimeout(() => { toast.style.animation = 'slideOut 0.3s ease'; setTimeout(() => toast.remove(), 300); }, 2500);
+        }
+        
+        function getFilteredData() {
+            let data = currentTab === "contacts" ? [...contacts] : [...companies];
+            if (activeLetter !== "ALL") data = data.filter(item => item.firstLetter === activeLetter);
+            if (searchQuery.trim()) {
+                const q = searchQuery.toLowerCase();
+                data = data.filter(item => {
+                    if (currentTab === "contacts") return item.fullName.toLowerCase().includes(q) || item.company.toLowerCase().includes(q);
+                    else return item.name.toLowerCase().includes(q) || (item.notes && item.notes.toLowerCase().includes(q));
+                });
+            }
+            if (selectedType !== "all") data = data.filter(item => item.type === selectedType);
+            if (selectedManager !== "all") {
+                data = data.filter(item => {
+                    if (currentTab === "contacts") return item.accountManager === selectedManager;
+                    else return item.managers.includes(selectedManager);
+                });
+            }
+            return data;
+        }
+        
+        function renderTable() {
+            const data = getFilteredData();
+            totalCountSpan.innerText = data.length;
+            totalLabel.innerText = currentTab === "contacts" ? "contacts" : "companies";
+            
+            if (currentTab === "contacts") {
+                tableHeader.innerHTML = `<tr><th>Full Name</th><th>Company / Title</th><th>Email</th><th>Mobile</th><th>Type</th><th>Segment</th><th>Manager</th><th>Recent Action</th><th></th></tr>`;
+                if (data.length === 0) { tableBody.innerHTML = `<tr><td colspan="9" class="empty-state"><i class="fas fa-user-friends"></i><br>No contacts found</td></tr>`; return; }
+                tableBody.innerHTML = data.map(c => `
+                    <tr>
+                        <td><div style="display:flex; align-items:center; gap:10px;"><div class="contact-avatar">${escapeHtml(c.fullName.charAt(0))}</div> ${escapeHtml(c.fullName)}</div></td>
+                        <td><strong>${escapeHtml(c.company)}</strong><br><small>${escapeHtml(c.jobTitle || '—')}</small></td>
+                        <td><i class="fas fa-envelope"></i> ${escapeHtml(c.email)}</td>
+                        <td><i class="fas fa-phone-alt"></i> ${escapeHtml(c.mobile)}</td>
+                        <td><span class="type-badge ${getTypeClass(c.type)}">${escapeHtml(c.type)}</span></td>
+                        <td><span class="company-badge" style="background:#e6f7e6;">${escapeHtml(c.segment)}</span></td>
+                        <td><div class="manager-name"><i class="fas fa-user-circle"></i> ${escapeHtml(c.accountManager)}</div></td>
+                        <td><i class="far fa-clock"></i> ${escapeHtml(c.recentAction)}</td>
+                        <td><button class="btn-outline" style="padding:4px 10px;" onclick="window.deleteItem(${c.id})"><i class="fas fa-trash"></i></button></td>
+                    </tr>
+                `).join("");
+            } else {
+                tableHeader.innerHTML = `<tr><th>Company</th><th>Type</th><th>Managers</th><th>Notes</th><th>Recent Action</th><th></th></tr>`;
+                if (data.length === 0) { tableBody.innerHTML = `<tr><td colspan="6" class="empty-state"><i class="fas fa-building"></i><br>No companies found</td></tr>`; return; }
+                tableBody.innerHTML = data.map(c => `
+                    <tr>
+                        <td style="font-weight:600;"><i class="fas fa-building" style="color:var(--accent); margin-right:8px;"></i> ${escapeHtml(c.name)}</td>
+                        <td><span class="type-badge ${getTypeClass(c.type)}">${escapeHtml(c.type)}</span></td>
+                        <td>${c.managers.map(m => `<div class="manager-name"><i class="fas fa-user-circle"></i> ${escapeHtml(m)}</div>`).join('')}</td>
+                        <td><small>${escapeHtml(c.notes ? c.notes.substring(0, 60) : '—')}${c.notes && c.notes.length > 60 ? '...' : ''}</small></td>
+                        <td><i class="fas fa-file-invoice-dollar"></i> ${escapeHtml(c.recentAction)}</td>
+                        <td><button class="btn-outline" style="padding:4px 10px;" onclick="window.deleteItem(${c.id})"><i class="fas fa-trash"></i></button></td>
+                    </tr>
+                `).join("");
+            }
+        }
+        
+        function getTypeClass(type) {
+            const map = { 'Technology': 'type-tech', 'Finance': 'type-finance', 'Healthcare': 'type-healthcare', 'Consulting': 'type-consulting' };
+            return map[type] || 'type-default';
+        }
+        
+        function buildAlphabet() {
+            const container = document.getElementById("alphabetButtons");
+            const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+            container.innerHTML = '';
+            letters.forEach(letter => {
+                const btn = document.createElement('div');
+                btn.classList.add('alpha-btn');
+                btn.innerText = letter;
+                btn.dataset.letter = letter;
+                btn.addEventListener('click', () => {
+                    activeLetter = (activeLetter === letter) ? "ALL" : letter;
+                    document.querySelectorAll('.alpha-btn').forEach(b => {
+                        if (b.dataset.letter === activeLetter) b.classList.add('alpha-active');
+                        else b.classList.remove('alpha-active');
+                    });
+                    document.querySelector('.alpha-all').classList.toggle('alpha-active', activeLetter === "ALL");
+                    renderTable();
+                });
+                container.appendChild(btn);
+            });
+            document.querySelector('.alpha-all').addEventListener('click', () => { activeLetter = "ALL"; updateAlphaUI(); renderTable(); });
+        }
+        
+        function updateAlphaUI() {
+            document.querySelectorAll('.alpha-btn[data-letter]').forEach(b => b.classList.remove('alpha-active'));
+            document.querySelector('.alpha-all').classList.toggle('alpha-active', activeLetter === "ALL");
+            if (activeLetter !== "ALL") {
+                const activeBtn = document.querySelector(`.alpha-btn[data-letter="${activeLetter}"]`);
+                if (activeBtn) activeBtn.classList.add('alpha-active');
+            }
+        }
+        
+        function clearFilters() {
+            activeLetter = "ALL";
+            searchQuery = "";
+            selectedType = "all";
+            selectedManager = "all";
+            searchInput.value = "";
+            typeFilter.value = "all";
+            managerFilter.value = "all";
+            updateAlphaUI();
+            renderTable();
+            showToast("Filters cleared");
+        }
+        
+        function openAddModal() {
+            modalTitle.innerHTML = currentTab === "contacts" ? '<i class="fas fa-user-plus"></i> Add Contact' : '<i class="fas fa-building"></i> Add Company';
+            modalFields.innerHTML = currentTab === "contacts" ? `
+                <div class="form-group"><label>Full Name *</label><input type="text" id="fullName" required></div>
+                <div class="form-group"><label>Company</label><input type="text" id="company"></div>
+                <div class="form-group"><label>Job Title</label><input type="text" id="jobTitle"></div>
+                <div class="form-group"><label>Email</label><input type="email" id="email"></div>
+                <div class="form-group"><label>Mobile</label><input type="text" id="mobile"></div>
+                <div class="form-group"><label>Type</label><select id="type"><option>Technology</option><option>Finance</option><option>Healthcare</option><option>Consulting</option></select></div>
+                <div class="form-group"><label>Segment</label><select id="segment"><option>Enterprise</option><option>SMB</option><option>Startup</option></select></div>
+                <div class="form-group"><label>Manager</label><select id="manager"><option>Tshegofatso Dithebe</option><option>Kitso Matshego</option></select></div>
+            ` : `
+                <div class="form-group"><label>Company Name *</label><input type="text" id="companyName" required></div>
+                <div class="form-group"><label>Type</label><select id="type"><option>Technology</option><option>Finance</option><option>Healthcare</option><option>Consulting</option></select></div>
+                <div class="form-group"><label>Manager</label><select id="manager"><option>Tshegofatso Dithebe</option><option>Kitso Matshego</option></select></div>
+                <div class="form-group"><label>Notes</label><textarea id="notes" rows="2"></textarea></div>
+            `;
+            document.getElementById('itemId').value = '';
+            modal.style.display = "flex";
+        }
+        
+        function closeModal() { modal.style.display = "none"; itemForm.reset(); }
+        
+        function saveItem(e) {
+            e.preventDefault();
+            if (currentTab === "contacts") {
+                const fullName = document.getElementById("fullName")?.value.trim();
+                if (!fullName) return;
+                const newContact = {
+                    id: nextContactId++,
+                    fullName: fullName,
+                    company: document.getElementById("company")?.value || "—",
+                    jobTitle: document.getElementById("jobTitle")?.value || "Associate",
+                    email: document.getElementById("email")?.value || "new@contact.com",
+                    mobile: document.getElementById("mobile")?.value || "+1 000 000 0000",
+                    type: document.getElementById("type")?.value || "Technology",
+                    segment: document.getElementById("segment")?.value || "SMB",
+                    accountManager: document.getElementById("manager")?.value || "Tshegofatso Dithebe",
+                    recentAction: "Just added · today",
+                    firstLetter: fullName.charAt(0).toUpperCase()
+                };
+                contacts.push(newContact);
+                showToast(`Contact ${fullName} added`);
+            } else {
+                const name = document.getElementById("companyName")?.value.trim();
+                if (!name) return;
+                const newCompany = {
+                    id: nextCompanyId++,
+                    name: name,
+                    type: document.getElementById("type")?.value || "Technology",
+                    managers: [document.getElementById("manager")?.value || "Tshegofatso Dithebe"],
+                    notes: document.getElementById("notes")?.value || "New company added",
+                    recentAction: "Added · today",
+                    firstLetter: name.charAt(0).toUpperCase()
+                };
+                companies.push(newCompany);
+                showToast(`Company ${name} added`);
+            }
+            closeModal();
+            renderTable();
+        }
+        
+        window.deleteItem = (id) => {
+            if (confirm("Delete this item permanently?")) {
+                if (currentTab === "contacts") contacts = contacts.filter(c => c.id !== id);
+                else companies = companies.filter(c => c.id !== id);
+                renderTable();
+                showToast("Item deleted");
+            }
+        };
+        
+        function exportToCSV() {
+            const data = getFilteredData();
+            let csv = "";
+            if (currentTab === "contacts") {
+                csv = "ID,Full Name,Company,Job Title,Email,Mobile,Type,Segment,Manager,Recent Action\n";
+                csv += data.map(c => `${c.id},"${c.fullName}","${c.company}","${c.jobTitle}","${c.email}","${c.mobile}","${c.type}","${c.segment}","${c.accountManager}","${c.recentAction}"`).join("\n");
+            } else {
+                csv = "ID,Company Name,Type,Managers,Notes,Recent Action\n";
+                csv += data.map(c => `${c.id},"${c.name}","${c.type}","${c.managers.join(';')}","${c.notes || ''}","${c.recentAction}"`).join("\n");
+            }
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `${currentTab}_export.csv`;
+            link.click();
+            URL.revokeObjectURL(link.href);
+            showToast("Export complete");
+        }
+        
+        // Tab switching
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentTab = btn.dataset.tab;
+                clearFilters();
+            });
+        });
+        
+        // Event Listeners
+        searchInput.addEventListener('input', (e) => { searchQuery = e.target.value; renderTable(); });
+        typeFilter.addEventListener('change', (e) => { selectedType = e.target.value; renderTable(); });
+        managerFilter.addEventListener('change', (e) => { selectedManager = e.target.value; renderTable(); });
+        clearFiltersBtn.addEventListener('click', clearFilters);
+        addNewBtn.addEventListener('click', openAddModal);
+        exportBtn.addEventListener('click', exportToCSV);
+        closeModalBtn.addEventListener('click', closeModal);
+        itemForm.addEventListener('submit', saveItem);
+        window.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+        
+        // Navbar scroll effect
+        const navbar = document.getElementById('mainNav');
+        window.addEventListener('scroll', () => { if (window.scrollY > 20) navbar.classList.add('scrolled'); else navbar.classList.remove('scrolled'); });
+        
+        // Init
+        buildAlphabet();
+        renderTable();
+    })();
+</script>
+</body>
+</html>

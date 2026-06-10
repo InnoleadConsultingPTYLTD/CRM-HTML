@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Innolead CRM · Contacts Management</title>
+    <meta name="description" content="Manage your CRM contacts — full list with advanced filtering and modern UI.">
+    
+    <!-- External CSS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    
+    <!-- Your main style.css -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ========== GLASS MORPHISM NAVBAR - EXACT MATCH TO INDEX PAGE ========== -->
+<nav class="glass-nav" id="mainNav">
+    <div class="nav-logo">
+        <img src="logo.png"
+             alt="Innolead Logo" width="160" height="42">
+    </div>
+    <div class="nav-links">
+        <a href="index.html" class="nav-link">Home</a>
+        <a href="products.html" class="nav-link">Products</a>
+        <a href="contacts.html" class="nav-link active">Contacts</a>
+        <a href="quotations.html" class="nav-link">Quotations</a>
+    </div>
+</nav>
+
+<!-- MAIN CONTENT - No extra margin needed because body has padding-top -->
+<div class="contacts-container">
+    <!-- Header with total count -->
+    <div class="stats-header">
+        <div class="total-badge">
+            <span id="totalCountSpan">0</span> total contacts
+        </div>
+        <div class="action-buttons">
+            <button class="btn-outline" id="exportBtn"><i class="fas fa-download"></i> Export CSV</button>
+            <button class="btn-primary" id="addContactBtn"><i class="fas fa-plus"></i> Add contact</button>
+        </div>
+    </div>
+
+    <!-- A-Z Alphabet Filter -->
+    <div class="alphabet-filter">
+        <span class="filter-label"><i class="fas fa-filter"></i> FILTER BY NAME</span>
+        <div id="alphabetButtons" style="display: flex; flex-wrap: wrap; gap: 2px;"></div>
+        <button id="clearAlphaBtn" class="clear-btn"><i class="fas fa-times-circle"></i> Clear</button>
+    </div>
+
+    <!-- Search bar -->
+    <div class="search-bar">
+        <input type="text" id="searchInput" class="search-input" placeholder="Search by name, company, email or mobile...">
+        <div class="search-icon"><i class="fas fa-search"></i> Search</div>
+    </div>
+
+    <!-- Contacts Table -->
+    <div class="table-wrapper">
+        <table class="contacts-table">
+            <thead>
+                <tr>
+                    <th>Full Name</th>
+                    <th>Company</th>
+                    <th>Email</th>
+                    <th>Mobile</th>
+                    <th>Company Type</th>
+                    <th>Segment</th>
+                    <th>Account Managers</th>
+                    <th>Recent Action</th>
+                </tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+        </table>
+    </div>
+</div>
+
+<div class="footer-mini">
+    <i class="fas fa-database"></i> Innolead Internal CRM · Secure contact management
+</div>
+
+<!-- Modal for adding contact -->
+<div id="contactModal" class="modal">
+    <div class="modal-card">
+        <h3><i class="fas fa-user-plus"></i> New contact</h3>
+        <form id="contactForm">
+            <div class="form-group">
+                <label>Full name *</label>
+                <input type="text" id="fullName" required placeholder="e.g. Olivia Chen">
+            </div>
+            <div class="form-group">
+                <label>Company</label>
+                <input type="text" id="company" placeholder="Acme Inc.">
+            </div>
+            <div class="form-group">
+                <label>Job title</label>
+                <input type="text" id="jobTitle" placeholder="Sales Director">
+            </div>
+            <div class="form-group">
+                <label>Mobile number</label>
+                <input type="text" id="mobile" placeholder="+1 555 123 4567">
+            </div>
+            <div class="form-group">
+                <label>Email</label>
+                <input type="email" id="email" placeholder="contact@example.com">
+            </div>
+            <div class="form-group">
+                <label>Industry</label>
+                <select id="industry">
+                    <option>Technology</option>
+                    <option>Finance</option>
+                    <option>Healthcare</option>
+                    <option>Retail</option>
+                    <option>Manufacturing</option>
+                    <option>Education</option>
+                    <option>Energy</option>
+                    <option>Consulting</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Segment</label>
+                <select id="segmentSelect">
+                    <option>Enterprise</option>
+                    <option>SMB</option>
+                    <option>Startup</option>
+                    <option>Partner</option>
+                </select>
+            </div>
+            <div class="modal-actions">
+                <button type="button" id="closeModalBtn" class="btn-outline">Cancel</button>
+                <button type="submit" class="btn-primary">Save contact</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script src="script.js"></script>
+<script>
+    // ============================================
+    // CONTACTS PAGE SCRIPT
+    // ============================================
+
+    (function() {
+        'use strict';
+
+        // Only run on contacts page
+        if (!document.getElementById('tableBody')) return;
+
+        // ========== MOCK DATA GENERATION ==========
+        const industriesList = ["Technology", "Finance", "Healthcare", "Retail", "Manufacturing", "Education", "Energy", "Consulting"];
+        const segments = ["Enterprise", "SMB", "Startup", "Partner"];
+        const companyTypes = ["B2B SaaS", "Agency", "Consulting", "Retail", "Fintech", "EdTech", "Manufacturer"];
+        const managersList = ["Emma Watson", "James Lee", "Sophia Martinez", "Liam Johnson", "Isabella Garcia", "Oliver Brown"];
+        
+        const firstNames = ["Emma", "Liam", "Sophia", "Noah", "Olivia", "Ethan", "Ava", "Mason", "Isabella", "Logan", "Mia", "Lucas", "Amelia", "Jackson", "Harper", "Aiden", "Evelyn", "Caden", "Grace", "Elijah"];
+        const lastNames = ["Chen", "Rodriguez", "Williams", "Johnson", "Brown", "Jones", "Garcia", "Miller", "Davis", "Martinez", "Hernandez", "Lopez", "Gonzalez", "Wilson", "Anderson", "Thomas", "Taylor", "Moore", "Jackson", "Martin"];
+        
+        const recentActionsList = ["Email opened", "Meeting scheduled", "Quote sent", "Demo requested", "Proposal viewed", "LinkedIn connect", "Contract signed", "Training booked"];
+
+        function randomItem(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+        function randomPhone() { return `+1 ${Math.floor(100 + Math.random() * 900)} ${Math.floor(100 + Math.random() * 900)} ${Math.floor(1000 + Math.random() * 9000)}`; }
+
+        function randomEmail(first, last, companyName) {
+            let domain = companyName ? companyName.toLowerCase().replace(/\s/g, '') : "innolead";
+            return `${first.toLowerCase()}.${last.toLowerCase()}@${domain}.com`;
+        }
+
+        function randomCompany() {
+            const companies = ["Nextera", "AlphaSoft", "Brightwave", "Stratix", "Innolead", "CloudForge", "DataPulse", "FinHub", "MedCore", "EduGlobal"];
+            return randomItem(companies) + " " + (Math.floor(Math.random() * 100) + 1);
+        }
+
+        function randomRecentAction() { return randomItem(recentActionsList) + " · " + (Math.floor(Math.random() * 5) + 1) + "d ago"; }
+
+        // Generate initial contacts
+        let contacts = [];
+
+        for (let i = 0; i < 42; i++) {
+            const first = randomItem(firstNames);
+            const last = randomItem(lastNames);
+            const company = randomCompany();
+            const jobTitles = ["Director", "Manager", "CEO", "Analyst", "Consultant", "Specialist", "VP Sales", "CTO"];
+            
+            contacts.push({
+                id: i + 1,
+                fullName: `${first} ${last}`,
+                company: company,
+                jobTitle: randomItem(jobTitles),
+                mobile: randomPhone(),
+                email: randomEmail(first, last, company),
+                industry: randomItem(industriesList),
+                segment: randomItem(segments),
+                companyType: randomItem(companyTypes),
+                accountManager: randomItem(managersList),
+                recentAction: randomRecentAction()
+            });
+        }
+
+        // Add specific high-quality contacts
+        const extraContacts = [
+            { fullName: "Dr. Sarah Chen", company: "Innolead Academy", jobTitle: "Head of Sales", mobile: "+1 415 789 2345", email: "s.chen@innolead.com", industry: "EdTech", segment: "Enterprise", companyType: "SaaS", accountManager: "Emma Watson", recentAction: "Training booked · 2d ago" },
+            { fullName: "Marcus Thompson", company: "Brightwave AI", jobTitle: "CTO", mobile: "+1 512 677 8901", email: "marcus@brightwave.ai", industry: "Technology", segment: "Startup", companyType: "B2B SaaS", accountManager: "James Lee", recentAction: "Contract signed · 5d ago" },
+            { fullName: "Jessica Ramirez", company: "FinHub Group", jobTitle: "VP Partnerships", mobile: "+44 20 7946 0123", email: "j.ramirez@finhub.com", industry: "Finance", segment: "Enterprise", companyType: "Fintech", accountManager: "Sophia Martinez", recentAction: "Product demo · 1d ago" },
+            { fullName: "David Kim", company: "DataPulse", jobTitle: "Data Architect", mobile: "+1 206 555 0199", email: "d.kim@datapulse.io", industry: "Technology", segment: "Enterprise", companyType: "B2B SaaS", accountManager: "Liam Johnson", recentAction: "Quote sent · 3d ago" },
+            { fullName: "Nina Patel", company: "MedCore", jobTitle: "Clinical Director", mobile: "+1 617 555 8822", email: "nina.patel@medcore.com", industry: "Healthcare", segment: "Enterprise", companyType: "Consulting", accountManager: "Isabella Garcia", recentAction: "Meeting scheduled · 1d ago" }
+        ];
+
+        extraContacts.forEach((c) => { contacts.push({ id: contacts.length + 1, ...c }); });
+
+        // ========== STATE VARIABLES ==========
+        let filteredContacts = [...contacts];
+        let activeLetter = null;
+        let searchQuery = "";
+
+        // ========== DOM ELEMENTS ==========
+        const tableBody = document.getElementById("tableBody");
+        const totalCountSpan = document.getElementById("totalCountSpan");
+        const searchInput = document.getElementById("searchInput");
+        const clearAlphaBtn = document.getElementById("clearAlphaBtn");
+        const exportBtn = document.getElementById("exportBtn");
+        const addContactBtn = document.getElementById("addContactBtn");
+        const modal = document.getElementById("contactModal");
+        const closeModalBtn = document.getElementById("closeModalBtn");
+        const contactForm = document.getElementById("contactForm");
+
+        function escapeHtml(str) { if (!str) return ''; return str.replace(/[&<>]/g, function(m) { if (m === '&') return '&amp;'; if (m === '<') return '&lt;'; if (m === '>') return '&gt;'; return m; }); }
+
+        function renderTable() {
+            let data = [...contacts];
+            if (searchQuery.trim() !== "") { const q = searchQuery.toLowerCase(); data = data.filter(c => c.fullName.toLowerCase().includes(q) || c.company.toLowerCase().includes(q) || c.email.toLowerCase().includes(q) || c.mobile.includes(q)); }
+            if (activeLetter && activeLetter !== "ALL") { data = data.filter(c => c.fullName.charAt(0).toUpperCase() === activeLetter); }
+            filteredContacts = data;
+            totalCountSpan.innerText = data.length;
+            if (data.length === 0) { tableBody.innerHTML = `<tr><td colspan="8" class="empty-state"><i class="fas fa-inbox"></i><br>No contacts match your filters<br><small>Try clearing filters or adding a new contact</small></td></tr>`; return; }
+            tableBody.innerHTML = data.map(contact => `
+                <tr>
+                    <td style="font-weight:500;"><div style="display:flex; align-items:center; gap:10px;"><div class="contact-avatar">${escapeHtml(contact.fullName.charAt(0))}</div> ${escapeHtml(contact.fullName)}</div></td>
+                    <td><span class="company-badge">${escapeHtml(contact.company)}</span><br><small style="color:#64748b;">${escapeHtml(contact.jobTitle || '—')}</small></td>
+                    <td><i class="fas fa-envelope" style="color:#8b9dc3;"></i> ${escapeHtml(contact.email)}</td>
+                    <td><i class="fas fa-phone-alt"></i> ${escapeHtml(contact.mobile)}</td>
+                    <td><span class="company-badge">${escapeHtml(contact.companyType || '—')}</span></td>
+                    <td><span class="segment-tag">${escapeHtml(contact.segment)}</span></td>
+                    <td><div class="manager-name"><i class="fas fa-user-circle"></i> ${escapeHtml(contact.accountManager)}</div></td>
+                    <td><i class="far fa-clock"></i> ${escapeHtml(contact.recentAction)}</td>
+                </tr>
+            `).join("");
+        }
+
+        function buildAlphabet() {
+            const container = document.getElementById("alphabetButtons");
+            const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+            container.innerHTML = '';
+            letters.forEach(letter => {
+                const btn = document.createElement('div');
+                btn.classList.add('alpha-btn');
+                btn.innerText = letter;
+                btn.dataset.letter = letter;
+                btn.addEventListener('click', () => {
+                    activeLetter = (activeLetter === letter) ? null : letter;
+                    document.querySelectorAll('.alpha-btn').forEach(b => { if (activeLetter && b.dataset.letter === activeLetter) b.classList.add('alpha-active'); else b.classList.remove('alpha-active'); });
+                    renderTable();
+                });
+                container.appendChild(btn);
+            });
+        }
+
+        function clearFilters() { activeLetter = null; searchQuery = ""; searchInput.value = ""; document.querySelectorAll('.alpha-btn').forEach(btn => btn.classList.remove('alpha-active')); renderTable(); }
+        
+        function exportToCSV() {
+            const dataToExport = filteredContacts.length ? filteredContacts : contacts;
+            const headers = ["CONTACT_ID", "FULL_NAME", "COMPANY", "JOB_TITLE", "MOBILE_NUMBER", "EMAIL", "INDUSTRY", "SEGMENT", "ACCOUNT_MANAGER"];
+            const rows = dataToExport.map(c => [c.id, `"${c.fullName.replace(/"/g, '""')}"`, `"${c.company.replace(/"/g, '""')}"`, `"${(c.jobTitle || '').replace(/"/g, '""')}"`, `"${c.mobile}"`, `"${c.email}"`, `"${c.industry || ''}"`, `"${c.segment}"`, `"${c.accountManager}"`]);
+            const csvContent = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a'); const url = URL.createObjectURL(blob); link.href = url; link.setAttribute('download', 'innolead_contacts.csv'); document.body.appendChild(link); link.click(); document.body.removeChild(link); URL.revokeObjectURL(url);
+        }
+
+        function openModal() { modal.style.display = "flex"; }
+        function closeModal() { modal.style.display = "none"; contactForm.reset(); }
+        
+        function addNewContact(e) {
+            e.preventDefault();
+            const fullName = document.getElementById("fullName").value.trim();
+            if (!fullName) return;
+            const newContact = { id: contacts.length + 1, fullName: fullName, company: document.getElementById("company").value || "—", jobTitle: document.getElementById("jobTitle").value || "Associate", mobile: document.getElementById("mobile").value || "+1 000 000 0000", email: document.getElementById("email").value || "new@contact.com", industry: document.getElementById("industry").value, segment: document.getElementById("segmentSelect").value, companyType: "Partner", accountManager: randomItem(managersList), recentAction: "Just added · today" };
+            contacts.unshift(newContact); renderTable(); closeModal();
+            const notification = document.createElement('div'); notification.textContent = `✓ ${fullName} added successfully`; notification.style.cssText = 'position:fixed;bottom:20px;right:20px;background:#10b981;color:white;padding:12px 20px;border-radius:40px;font-size:0.85rem;z-index:1001;box-shadow:0 4px 12px rgba(0,0,0,0.15);'; document.body.appendChild(notification); setTimeout(() => notification.remove(), 2000);
+        }
+
+        if (searchInput) searchInput.addEventListener("input", (e) => { searchQuery = e.target.value; renderTable(); });
+        if (clearAlphaBtn) clearAlphaBtn.addEventListener("click", clearFilters);
+        if (exportBtn) exportBtn.addEventListener("click", exportToCSV);
+        if (addContactBtn) addContactBtn.addEventListener("click", openModal);
+        if (closeModalBtn) closeModalBtn.addEventListener("click", closeModal);
+        window.addEventListener("click", (e) => { if (e.target === modal) closeModal(); });
+        if (contactForm) contactForm.addEventListener("submit", addNewContact);
+
+        buildAlphabet();
+        renderTable();
+    })();
+</script>
+</body>
+</html>

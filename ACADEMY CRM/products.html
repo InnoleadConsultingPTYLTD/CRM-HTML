@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Innolead CRM · Products & Courses</title>
+    <meta name="description" content="Manage Innolead Academy courses and certificates — product catalog with pricing and inventory.">
+    
+    <!-- External CSS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Main Stylesheet -->
+    <link rel="stylesheet" href="style.css">
+    
+</head>
+<body>
+
+    <!-- ========== GLASS MORPHISM NAVBAR ========== -->
+    <nav class="glass-nav" id="mainNav">
+        <div class="nav-logo">
+            <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 48'%3E%3Ccircle cx='28' cy='24' r='14' fill='%233b4bff'/%3E%3Cpath fill='%23ffffff' d='M22 20 L26 28 L30 20 L34 28 L38 20' stroke='%23ffffff' stroke-width='2' fill='none' /%3E%3Ctext x='52' y='30' font-family='system-ui, sans-serif' font-weight='700' font-size='20' fill='%231a1f2e'%3EInnolead%3C/text%3E%3Ctext x='52' y='42' font-family='system-ui, sans-serif' font-weight='500' font-size='11' fill='%235a6e8a'%3EAcademy%3C/text%3E%3C/svg%3E"
+                 alt="Innolead Logo" width="160" height="42">
+        </div>
+        <div class="nav-links">
+            <a href="index.html" class="nav-link">Home</a>
+            <a href="products.html" class="nav-link active">Products</a>
+            <a href="contacts&companies.html" class="nav-link">Contacts</a>
+            <a href="quotations.html" class="nav-link">Quotations</a>
+            <a href="opportunites.html" class="nav-link">Opportunities</a>
+        </div>
+        <div class="nav-profile">
+            <div class="profile-avatar">
+                <i class="fas fa-user-circle"></i>
+                <span class="profile-name">Admin</span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ========== MAIN PRODUCTS CONTENT ========== -->
+    <main class="products-container">
+        
+        <!-- Page Header -->
+        <div class="page-header">
+            <div class="header-left">
+                <h1>Products & Courses</h1>
+                <p>Manage your course catalog, certificates, and training materials</p>
+            </div>
+            <div class="header-right">
+                <button class="btn-primary" id="addProductBtn">
+                    <i class="fas fa-plus"></i> Add Product
+                </button>
+                <button class="btn-outline" id="exportProductsBtn">
+                    <i class="fas fa-download"></i> Export
+                </button>
+            </div>
+        </div>
+
+        <!-- Stats Summary -->
+        <div class="products-stats">
+            <div class="stat-card">
+                <div class="stat-icon courses"><i class="fas fa-book-open"></i></div>
+                <div class="stat-info">
+                    <h3>Total Courses</h3>
+                    <div class="stat-value" id="totalCourses">0</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon certificates"><i class="fas fa-certificate"></i></div>
+                <div class="stat-info">
+                    <h3>Certificates</h3>
+                    <div class="stat-value" id="totalCertificates">0</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon active"><i class="fas fa-check-circle"></i></div>
+                <div class="stat-info">
+                    <h3>Active Products</h3>
+                    <div class="stat-value" id="activeProducts">0</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon revenue"><i class="fas fa-chart-line"></i></div>
+                <div class="stat-info">
+                    <h3>Total Value</h3>
+                    <div class="stat-value" id="totalValue">$0</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filter & Search Bar -->
+        <div class="filter-section">
+            <div class="search-wrapper">
+                <i class="fas fa-search"></i>
+                <input type="text" id="searchInput" placeholder="Search by name, ID, or type...">
+            </div>
+            <div class="filter-wrapper">
+                <select id="typeFilter">
+                    <option value="all">All Types</option>
+                    <option value="course">Courses</option>
+                    <option value="certificate">Certificates</option>
+                    <option value="bundle">Bundles</option>
+                </select>
+                <select id="statusFilter">
+                    <option value="all">All Status</option>
+                    <option value="active">Active</option>
+                    <option value="draft">Draft</option>
+                    <option value="archived">Archived</option>
+                </select>
+                <button id="clearFiltersBtn" class="clear-filters">
+                    <i class="fas fa-times"></i> Clear
+                </button>
+            </div>
+        </div>
+
+        <!-- Products Table -->
+        <div class="table-wrapper">
+            <table class="products-table">
+                <thead>
+                    <tr>
+                        <th>PRODUCT ID</th>
+                        <th>PRODUCT NAME</th>
+                        <th>SERIAL NUMBER</th>
+                        <th>PRODUCT TYPE</th>
+                        <th>UNIT COST</th>
+                        <th>DURATION</th>
+                        <th>STATUS</th>
+                        <th>ACTIONS</th>
+                    </tr>
+                </thead>
+                <tbody id="productsTableBody">
+                    <!-- Populated by JavaScript -->
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        <div class="pagination" id="pagination">
+            <!-- Populated by JavaScript -->
+        </div>
+    </main>
+
+    <!-- ========== ADD/EDIT PRODUCT MODAL ========== -->
+    <div id="productModal" class="modal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 id="modalTitle"><i class="fas fa-plus-circle"></i> Add New Product</h3>
+                <button class="modal-close" id="closeModalBtn">&times;</button>
+            </div>
+            <form id="productForm">
+                <input type="hidden" id="productId" value="">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Product Name *</label>
+                        <input type="text" id="productName" required placeholder="e.g., Leadership Excellence">
+                    </div>
+                    <div class="form-group">
+                        <label>Product Type *</label>
+                        <select id="productType">
+                            <option value="course">Course</option>
+                            <option value="certificate">Certificate</option>
+                            <option value="bundle">Bundle</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Serial Number *</label>
+                        <input type="text" id="serialNumber" required placeholder="e.g., INN-CRSE-001">
+                    </div>
+                    <div class="form-group">
+                        <label>Unit Cost ($) *</label>
+                        <input type="number" id="unitCost" required step="0.01" placeholder="0.00">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Duration</label>
+                        <input type="text" id="duration" placeholder="e.g., 4 weeks, 2 days, Self-paced">
+                    </div>
+                    <div class="form-group">
+                        <label>Status</label>
+                        <select id="status">
+                            <option value="active">Active</option>
+                            <option value="draft">Draft</option>
+                            <option value="archived">Archived</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea id="description" rows="3" placeholder="Course description..."></textarea>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" id="cancelModalBtn" class="btn-outline">Cancel</button>
+                    <button type="submit" class="btn-primary">Save Product</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div id="deleteModal" class="modal">
+        <div class="modal-card delete-modal">
+            <div class="modal-header">
+                <h3><i class="fas fa-trash-alt"></i> Delete Product</h3>
+                <button class="modal-close" id="closeDeleteBtn">&times;</button>
+            </div>
+            <p>Are you sure you want to delete <strong id="deleteProductName"></strong>?</p>
+            <p class="delete-warning">This action cannot be undone.</p>
+            <div class="modal-actions">
+                <button id="cancelDeleteBtn" class="btn-outline">Cancel</button>
+                <button id="confirmDeleteBtn" class="btn-danger">Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <!-- Scripts -->
+    <script src="script.js"></script>
+
+</body>
+</html>

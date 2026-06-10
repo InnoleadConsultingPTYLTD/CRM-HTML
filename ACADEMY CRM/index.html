@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Innolead CRM · Dashboard</title>
+    <meta name="description" content="Innolead Academy CRM Dashboard — overview of business performance, sales pipeline, and recent activity.">
+    
+    <!-- External CSS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Chart.js for analytics -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    
+    <!-- Main Stylesheet -->
+    <link rel="stylesheet" href="style.css">
+
+</head>
+<body>
+
+    <!-- GLASS MORPHISM NAVBAR -->
+    <nav class="glass-nav" id="mainNav">
+        <div class="nav-logo">
+            <img src="logo.png"
+                 alt="Innolead Logo" width="160" height="42">
+        </div>
+        <div class="nav-links">
+            <a href="index.html" class="nav-link active">Home</a>
+            <a href="products.html" class="nav-link">Products</a>
+            <a href="contacts&companies.html" class="nav-link">Contacts</a>
+            <a href="quotations.html" class="nav-link">Quotations</a>
+            <a href="opportunites.html" class="nav-link">Opportunities</a>
+        </div>
+        <div class="nav-profile">
+            <div class="profile-avatar">
+                <i class="fas fa-user-circle"></i>
+                <span class="profile-name">Admin</span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ========== MAIN DASHBOARD CONTENT ========== -->
+    <main class="dashboard-container">
+        
+        <!-- Welcome Section -->
+        <div class="welcome-section">
+            <div class="welcome-text">
+                <h1>Welcome back, <span class="gradient-text">Admin</span></h1>
+                <p>Here's what's happening with your business today.</p>
+            </div>
+            <div class="date-badge">
+                <i class="far fa-calendar-alt"></i>
+                <span id="currentDate"></span>
+            </div>
+        </div>
+
+        <!-- KPI Cards Row -->
+        <div class="kpi-grid">
+            <div class="kpi-card">
+                <div class="kpi-icon clients">
+                    <i class="fas fa-users"></i>
+                </div>
+                <div class="kpi-info">
+                    <h3>Total Clients</h3>
+                    <div class="kpi-value">5</div>
+                    <span class="kpi-trend positive"><i class="fas fa-arrow-up"></i> +12% this month</span>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon leads">
+                    <i class="fas fa-user-plus"></i>
+                </div>
+                <div class="kpi-info">
+                    <h3>Active Leads</h3>
+                    <div class="kpi-value">6</div>
+                    <span class="kpi-trend positive"><i class="fas fa-arrow-up"></i> +8% this week</span>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon revenue">
+                    <i class="fas fa-chart-line"></i>
+                </div>
+                <div class="kpi-info">
+                    <h3>Revenue (MTD)</h3>
+                    <div class="kpi-value">BWP184.2K</div>
+                    <span class="kpi-trend positive"><i class="fas fa-arrow-up"></i> +23% vs last month</span>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon trainings">
+                    <i class="fas fa-graduation-cap"></i>
+                </div>
+                <div class="kpi-info">
+                    <h3>Trainings Completed</h3>
+                    <div class="kpi-value">10</div>
+                    <span class="kpi-trend positive"><i class="fas fa-arrow-up"></i> +4 this year</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Two Column Layout -->
+        <div class="dashboard-two-col">
+            
+            <!-- Left Column -->
+            <div class="left-col">
+                
+                <!-- Sales Pipeline -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-funnel-dollar"></i> Sales Pipeline</h3>
+                        <a href="#" class="card-link">View all <i class="fas fa-arrow-right"></i></a>
+                    </div>
+                    <div class="pipeline-stages">
+                        <div class="stage">
+                            <div class="stage-header">
+                                <span class="stage-name">Lead</span>
+                                <span class="stage-count">10</span>
+                            </div>
+                            <div class="stage-bar"><div class="stage-progress" style="width: 35%"></div></div>
+                        </div>
+                        <div class="stage">
+                            <div class="stage-header">
+                                <span class="stage-name">Contacted</span>
+                                <span class="stage-count">7</span>
+                            </div>
+                            <div class="stage-bar"><div class="stage-progress" style="width: 26%"></div></div>
+                        </div>
+                        <div class="stage">
+                            <div class="stage-header">
+                                <span class="stage-name">Proposal</span>
+                                <span class="stage-count">15</span>
+                            </div>
+                            <div class="stage-bar"><div class="stage-progress" style="width: 18%"></div></div>
+                        </div>
+                        <div class="stage">
+                            <div class="stage-header">
+                                <span class="stage-name">Negotiation</span>
+                                <span class="stage-count">4</span>
+                            </div>
+                            <div class="stage-bar"><div class="stage-progress" style="width: 11%"></div></div>
+                        </div>
+                        <div class="stage">
+                            <div class="stage-header">
+                                <span class="stage-name">Closed Won</span>
+                                <span class="stage-count">25</span>
+                            </div>
+                            <div class="stage-bar"><div class="stage-progress" style="width: 10%"></div></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Activity Feed -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-clock"></i> Recent Activity</h3>
+                        <a href="#" class="card-link">View all</a>
+                    </div>
+                    <div class="activity-feed">
+                        <div class="activity-item">
+                            <div class="activity-icon client"><i class="fas fa-user-check"></i></div>
+                            <div class="activity-details">
+                                <p><strong>Sarah Chen</strong> became a new client</p>
+                                <span class="activity-time">2 hours ago</span>
+                            </div>
+                        </div>
+                        
+                        <div class="activity-item">
+                            <div class="activity-icon training"><i class="fas fa-chalkboard-user"></i></div>
+                            <div class="activity-details">
+                                <p><strong>Leadership Training</strong> completed by 12 participants</p>
+                                <span class="activity-time">Yesterday</span>
+                            </div>
+                        </div>
+                       
+                        <div class="activity-item">
+                            <div class="activity-icon deal"><i class="fas fa-handshake"></i></div>
+                            <div class="activity-details">
+                                <p>Deal closed with <strong>Orange Botswana</strong> - BWP45,000</p>
+                                <span class="activity-time">2 days ago</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-bolt"></i> Quick Actions</h3>
+                    </div>
+                    <div class="quick-actions">
+                        <button class="action-btn primary" id="addClientBtn">
+                            <i class="fas fa-user-plus"></i> Add Client
+                        </button>
+                        <button class="action-btn outline" id="generateQuoteBtn">
+                            <i class="fas fa-file-invoice"></i> Generate Quote
+                        </button>
+                        <button class="action-btn outline" id="scheduleTrainingBtn">
+                            <i class="fas fa-calendar-plus"></i> Schedule Training
+                        </button>
+                        <button class="action-btn outline" id="createLeadBtn">
+                            <i class="fas fa-tasks"></i> Create Lead
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column -->
+            <div class="right-col">
+                
+                <!-- Revenue Chart -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-chart-line"></i> Revenue Trends</h3>
+                        <select id="chartPeriod" class="period-select">
+                            <option value="6">Last 6 Months</option>
+                            <option value="12">Last 12 Months</option>
+                        </select>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="revenueChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Client Snapshot -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-building"></i> Recent Clients</h3>
+                        <a href="contacts.html" class="card-link">View all <i class="fas fa-arrow-right"></i></a>
+                    </div>
+                    <div class="client-table-wrapper">
+                        <table class="client-table">
+                            <thead>
+                                <tr><th>Client Name</th><th>Company</th><th>Status</th><th>Value</th></tr>
+                            </thead>
+                            <tbody id="clientTableBody">
+                                <!-- Populated by JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Notifications / Reminders -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-bell"></i> Notifications & Reminders</h3>
+                        <span class="notification-badge">3 new</span>
+                    </div>
+                    <div class="notifications-list">
+                        <div class="notification-item unread">
+                            <div class="notif-icon"><i class="fas fa-phone"></i></div>
+                            <div class="notif-content">
+                                <p>Follow up with Aobakwe Elvis (BTC)</p>
+                                <span class="notif-time">Due today</span>
+                            </div>
+                        </div>
+                       
+                        <div class="notification-item">
+                            <div class="notif-icon"><i class="fas fa-graduation-cap"></i></div>
+                            <div class="notif-content">
+                                <p>Training materials for next week's session</p>
+                                <span class="notif-time">3 days left</span>
+                            </div>
+                        </div>
+                        <div class="notification-item">
+                            <div class="notif-icon"><i class="fas fa-chart-simple"></i></div>
+                            <div class="notif-content">
+                                <p>Monthly report ready for review</p>
+                                <span class="notif-time">Ready now</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Toast Notification Container -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <!-- Scripts -->
+    <script src="script.js"></script>
+</body>
+</html>

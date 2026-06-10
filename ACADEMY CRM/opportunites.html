@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Innolead CRM · Opportunities</title>
+    <meta name="description" content="Manage sales opportunities - pipeline tracking with company details, owners, and deal values.">
+    
+    <!-- External CSS & Fonts -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+
+</head>
+<body>
+
+<nav class="glass-nav" id="mainNav">
+    <div class="nav-logo">
+        <img src="logo.png" alt="Innolead Logo" width="140" onerror="this.style.display='none'">
+    </div>
+   <div class="nav-links">
+            <a href="index.html" class="nav-link">Home</a>
+            <a href="products.html" class="nav-link">Products</a>
+            <a href="contacts&companies.html" class="nav-link">Contacts</a>
+            <a href="quotations.html" class="nav-link">Quotations</a>
+            <a href="opportunites.html" class="nav-link active">Opportunities</a>
+        </div>
+    <div class="profile-avatar">
+        <i class="fas fa-user-circle"></i>
+        <span class="profile-name">Admin</span>
+    </div>
+</nav>
+
+<main class="opportunities-container">
+    <div class="page-header">
+        <h1><i class="fas fa-chart-line"></i> Opportunities <span>Pipeline</span></h1>
+    </div>
+
+    <!-- Stats & Filters Bar -->
+    <div class="stats-bar">
+        <div class="total-badge"><strong id="totalCount">0</strong> opportunities</div>
+        <div class="filter-actions">
+            <div class="search-box">
+                <i class="fas fa-search"></i>
+                <input type="text" id="searchInput" placeholder="Search company, name, ref...">
+            </div>
+            <select id="statusFilter" class="filter-select">
+                <option value="all">All Status</option>
+                <option value="Proposal">Proposal</option>
+                <option value="Negotiation">Negotiation</option>
+                <option value="Qualified">Qualified</option>
+                <option value="Closed Won">Closed Won</option>
+                <option value="Closed Lost">Closed Lost</option>
+            </select>
+            <select id="ownerFilter" class="filter-select">
+                <option value="all">All Owners</option>
+                <option value="Tshegofatso Dithebe">Tshegofatso Dithebe</option>
+                <option value="Kitso Matshego">Kitso Matshego</option>
+                <option value="Emma Watson">Emma Watson</option>
+            </select>
+            <button class="btn-clear" id="clearFiltersBtn"><i class="fas fa-times"></i> Clear</button>
+            <button class="btn-primary" id="addOpportunityBtn"><i class="fas fa-plus"></i> Add Opportunity</button>
+            <button class="btn-outline" id="exportBtn"><i class="fas fa-download"></i> Export</button>
+        </div>
+    </div>
+
+    <!-- Opportunities Table -->
+    <div class="table-wrapper">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Ref No.</th>
+                    <th>Company Name</th>
+                    <th>Full Name</th>
+                    <th>Sub Status</th>
+                    <th>Owner</th>
+                    <th>Opportunity Detail</th>
+                    <th>Exp. Month</th>
+                    <th>Value</th>
+                    <th>Recent Action</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody id="tableBody">
+                <!-- Single record will be populated by JavaScript -->
+            </tbody>
+        </table>
+    </div>
+</main>
+
+<div id="toastContainer" class="toast-container"></div>
+
+<!-- Add/Edit Opportunity Modal -->
+<div id="opportunityModal" class="modal">
+    <div class="modal-card">
+        <h3 id="modalTitle"><i class="fas fa-chart-line"></i> Add Opportunity</h3>
+        <form id="opportunityForm">
+            <input type="hidden" id="opportunityId">
+            <div class="form-group">
+                <label>Company Name *</label>
+                <input type="text" id="companyName" required>
+            </div>
+            <div class="form-group">
+                <label>Contact Full Name</label>
+                <input type="text" id="fullName">
+            </div>
+            <div class="form-group">
+                <label>Sub Status</label>
+                <select id="subStatus">
+                    <option>Proposal</option>
+                    <option>Negotiation</option>
+                    <option>Qualified</option>
+                    <option>Closed Won</option>
+                    <option>Closed Lost</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Owner</label>
+                <select id="owner">
+                    <option>Tshegofatso Dithebe</option>
+                    <option>Kitso Matshego</option>
+                    <option>Emma Watson</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Opportunity Detail</label>
+                <textarea id="detail" rows="2"></textarea>
+            </div>
+            <div class="form-group">
+                <label>Expected Month</label>
+                <input type="month" id="expMonth">
+            </div>
+            <div class="form-group">
+                <label>Value ($)</label>
+                <input type="number" id="value" step="1000">
+            </div>
+            <div class="modal-actions">
+                <button type="button" id="closeModalBtn" class="btn-outline">Cancel</button>
+                <button type="submit" class="btn-primary">Save</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    // ============================================
+    // OPPORTUNITIES PAGE - SINGLE MOCKUP RECORD
+    // ============================================
+    
+    (function() {
+        // SINGLE MOCKUP RECORD as requested
+        let opportunities = [
+            { 
+                id: 1, 
+                refNo: "OPP-001", 
+                companyName: "Brightwave AI", 
+                fullName: "Marcus Thompson", 
+                subStatus: "Negotiation", 
+                owner: "Tshegofatso Dithebe", 
+                detail: "Enterprise AI training platform - 3 year contract including custom modules and certification for 25 employees", 
+                expMonth: "2026-06", 
+                value: 45000, 
+                recentAction: "Contract review meeting scheduled · 2 days ago",
+                firstLetter: "B"
+            }
+        ];
+        
+        let nextId = 2;
+        let currentEditId = null;
+        
+        // DOM Elements
+        const tableBody = document.getElementById("tableBody");
+        const totalCountSpan = document.getElementById("totalCount");
+        const searchInput = document.getElementById("searchInput");
+        const statusFilter = document.getElementById("statusFilter");
+        const ownerFilter = document.getElementById("ownerFilter");
+        const clearFiltersBtn = document.getElementById("clearFiltersBtn");
+        const addBtn = document.getElementById("addOpportunityBtn");
+        const exportBtn = document.getElementById("exportBtn");
+        const modal = document.getElementById("opportunityModal");
+        const modalTitle = document.getElementById("modalTitle");
+        const opportunityForm = document.getElementById("opportunityForm");
+        const closeModalBtn = document.getElementById("closeModalBtn");
+        
+        // State
+        let searchQuery = "";
+        let selectedStatus = "all";
+        let selectedOwner = "all";
+        
+        // Helper Functions
+        function escapeHtml(str) { 
+            if (!str) return ''; 
+            return str.replace(/[&<>]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;'})[m]); 
+        }
+        
+        function getStatusClass(status) {
+            const map = {
+                'Proposal': 'status-proposal',
+                'Negotiation': 'status-negotiation',
+                'Qualified': 'status-qualified',
+                'Closed Won': 'status-closed-won',
+                'Closed Lost': 'status-closed-lost'
+            };
+            return map[status] || 'status-proposal';
+        }
+        
+        function formatValue(value) {
+            return '$' + value.toLocaleString();
+        }
+        
+        function getFilteredData() {
+            let data = [...opportunities];
+            
+            if (searchQuery.trim()) {
+                const q = searchQuery.toLowerCase();
+                data = data.filter(item => 
+                    item.companyName.toLowerCase().includes(q) || 
+                    item.fullName.toLowerCase().includes(q) ||
+                    item.refNo.toLowerCase().includes(q)
+                );
+            }
+            
+            if (selectedStatus !== "all") {
+                data = data.filter(item => item.subStatus === selectedStatus);
+            }
+            
+            if (selectedOwner !== "all") {
+                data = data.filter(item => item.owner === selectedOwner);
+            }
+            
+            return data;
+        }
+        
+        function renderTable() {
+            const data = getFilteredData();
+            totalCountSpan.innerText = data.length;
+            
+            if (data.length === 0) {
+                tableBody.innerHTML = `<tr><td colspan="10" class="empty-state"><i class="fas fa-chart-line"></i><br>No opportunities found<br><small>Try adjusting your filters or add a new opportunity</small></td></tr>`;
+                return;
+            }
+            
+            tableBody.innerHTML = data.map(opp => `
+                <tr>
+                    <td><span style="font-family:monospace; font-weight:600;">${escapeHtml(opp.refNo)}</span></td>
+                    <td><strong><i class="fas fa-building" style="color:var(--accent); margin-right:6px;"></i>${escapeHtml(opp.companyName)}</strong></td>
+                    <td><i class="fas fa-user" style="color:#94a3b8; margin-right:6px;"></i>${escapeHtml(opp.fullName)}</td>
+                    <td><span class="status-badge ${getStatusClass(opp.subStatus)}">${escapeHtml(opp.subStatus)}</span></td>
+                    <td><i class="fas fa-user-circle" style="color:var(--accent); margin-right:6px;"></i>${escapeHtml(opp.owner)}</td>
+                    <td style="max-width:250px;"><small>${escapeHtml(opp.detail.substring(0, 80))}${opp.detail.length > 80 ? '...' : ''}</small></td>
+                    <td><span style="background:#f1f5f9; padding:4px 10px; border-radius:20px; font-size:0.7rem;">${escapeHtml(opp.expMonth)}</span></td>
+                    <td class="value-high"><strong>${formatValue(opp.value)}</strong></td>
+                    <td><i class="far fa-clock" style="color:#94a3b8; margin-right:4px;"></i><small>${escapeHtml(opp.recentAction)}</small></td>
+                    <td>
+                        <button class="btn-outline" style="padding:4px 10px; margin-right:6px;" onclick="editOpportunity(${opp.id})"><i class="fas fa-edit"></i></button>
+                        <button class="btn-outline" style="padding:4px 10px; background:#fee2e2; border-color:#fecaca;" onclick="deleteOpportunity(${opp.id})"><i class="fas fa-trash" style="color:#dc2626;"></i></button>
+                    </td>
+                </tr>
+            `).join("");
+        }
+        
+        function clearFilters() {
+            searchQuery = "";
+            selectedStatus = "all";
+            selectedOwner = "all";
+            searchInput.value = "";
+            statusFilter.value = "all";
+            ownerFilter.value = "all";
+            renderTable();
+            showToast("Filters cleared");
+        }
+        
+        function showToast(msg, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.innerHTML = `<i class="fas ${type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'}"></i> ${msg}`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.animation = 'slideOut 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 2500);
+        }
+        
+        function openAddModal() {
+            modalTitle.innerHTML = '<i class="fas fa-plus-circle"></i> Add Opportunity';
+            opportunityForm.reset();
+            document.getElementById('opportunityId').value = '';
+            currentEditId = null;
+            // Set default values
+            document.getElementById('expMonth').value = new Date().toISOString().slice(0, 7);
+            modal.style.display = "flex";
+        }
+        
+        function openEditModal(opp) {
+            modalTitle.innerHTML = '<i class="fas fa-edit"></i> Edit Opportunity';
+            document.getElementById('opportunityId').value = opp.id;
+            document.getElementById('companyName').value = opp.companyName;
+            document.getElementById('fullName').value = opp.fullName;
+            document.getElementById('subStatus').value = opp.subStatus;
+            document.getElementById('owner').value = opp.owner;
+            document.getElementById('detail').value = opp.detail;
+            document.getElementById('expMonth').value = opp.expMonth;
+            document.getElementById('value').value = opp.value;
+            currentEditId = opp.id;
+            modal.style.display = "flex";
+        }
+        
+        function closeModal() {
+            modal.style.display = "none";
+            opportunityForm.reset();
+            currentEditId = null;
+        }
+        
+        function saveOpportunity(e) {
+            e.preventDefault();
+            
+            const companyName = document.getElementById('companyName').value.trim();
+            if (!companyName) {
+                showToast("Company name is required", "error");
+                return;
+            }
+            
+            const id = currentEditId || nextId++;
+            const refNo = currentEditId ? 
+                opportunities.find(o => o.id === id)?.refNo : 
+                `OPP-${String(id).padStart(3, '0')}`;
+            
+            const newOpportunity = {
+                id: id,
+                refNo: refNo,
+                companyName: companyName,
+                fullName: document.getElementById('fullName').value.trim() || "—",
+                subStatus: document.getElementById('subStatus').value,
+                owner: document.getElementById('owner').value,
+                detail: document.getElementById('detail').value || "—",
+                expMonth: document.getElementById('expMonth').value || new Date().toISOString().slice(0, 7),
+                value: parseFloat(document.getElementById('value').value) || 0,
+                recentAction: currentEditId ? "Updated · today" : "Created · today",
+                firstLetter: companyName.charAt(0).toUpperCase()
+            };
+            
+            if (currentEditId) {
+                const index = opportunities.findIndex(o => o.id === currentEditId);
+                if (index !== -1) opportunities[index] = newOpportunity;
+                showToast(`Opportunity "${companyName}" updated`);
+            } else {
+                opportunities.push(newOpportunity);
+                showToast(`Opportunity "${companyName}" added`);
+            }
+            
+            closeModal();
+            renderTable();
+        }
+        
+        window.editOpportunity = (id) => {
+            const opp = opportunities.find(o => o.id === id);
+            if (opp) openEditModal(opp);
+        };
+        
+        window.deleteOpportunity = (id) => {
+            if (confirm("Delete this opportunity permanently?")) {
+                const opp = opportunities.find(o => o.id === id);
+                opportunities = opportunities.filter(o => o.id !== id);
+                renderTable();
+                showToast(`Opportunity "${opp?.companyName}" deleted`);
+            }
+        };
+        
+        function exportToCSV() {
+            const data = getFilteredData();
+            const headers = ["Ref No.", "Company Name", "Full Name", "Sub Status", "Owner", "Opportunity Detail", "Exp. Month", "Value", "Recent Action"];
+            const rows = data.map(opp => [
+                opp.refNo,
+                `"${opp.companyName.replace(/"/g, '""')}"`,
+                `"${opp.fullName.replace(/"/g, '""')}"`,
+                opp.subStatus,
+                opp.owner,
+                `"${opp.detail.replace(/"/g, '""')}"`,
+                opp.expMonth,
+                opp.value,
+                `"${opp.recentAction.replace(/"/g, '""')}"`
+            ]);
+            const csvContent = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            link.href = url;
+            link.setAttribute('download', 'opportunities_export.csv');
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+            showToast("Export complete");
+        }
+        
+        // Event Listeners
+        searchInput.addEventListener('input', (e) => { searchQuery = e.target.value; renderTable(); });
+        statusFilter.addEventListener('change', (e) => { selectedStatus = e.target.value; renderTable(); });
+        ownerFilter.addEventListener('change', (e) => { selectedOwner = e.target.value; renderTable(); });
+        clearFiltersBtn.addEventListener('click', clearFilters);
+        addBtn.addEventListener('click', openAddModal);
+        exportBtn.addEventListener('click', exportToCSV);
+        closeModalBtn.addEventListener('click', closeModal);
+        opportunityForm.addEventListener('submit', saveOpportunity);
+        window.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+        
+        // Navbar scroll effect
+        const navbar = document.getElementById('mainNav');
+        window.addEventListener('scroll', () => { 
+            if (window.scrollY > 20) navbar.classList.add('scrolled'); 
+            else navbar.classList.remove('scrolled'); 
+        });
+        
+        // Initialize
+        renderTable();
+    })();
+</script>
+</body>
+</html>

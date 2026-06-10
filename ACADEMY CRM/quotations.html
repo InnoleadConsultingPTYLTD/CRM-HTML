@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Innolead CRM · Create Quotation</title>
+    <meta name="description" content="Create professional quotations with product line items, automatic calculations for markup, GP, VAT, and totals.">
+    
+    <!-- External CSS & Fonts -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav class="glass-nav" id="mainNav">
+    <div class="nav-logo"><img src="logo.png" alt="Innolead Logo" width="140" onerror="this.style.display='none'"></div>
+    <div class="nav-links">
+            <a href="index.html" class="nav-link">Home</a>
+            <a href="products.html" class="nav-link">Products</a>
+            <a href="contacts&companies.html" class="nav-link">Contacts</a>
+            <a href="quotations.html" class="nav-link active">Quotations</a>
+            <a href="opportunites.html" class="nav-link">Opportunities</a>
+        </div>
+    <div class="nav-profile"><div class="profile-avatar"><i class="fas fa-user-circle"></i><span>Admin</span></div></div>
+</nav>
+
+<main class="quotation-container">
+    <div class="page-header">
+        <h1><i class="fas fa-file-invoice-dollar"></i> Create Quotation</h1>
+        <button class="btn-save" id="saveQuotationBtn"><i class="fas fa-save"></i> Save Quotation</button>
+    </div>
+
+    <!-- Quotation Form Card -->
+    <div class="form-card">
+        <div class="form-grid">
+            <div class="field-group"><label>CONTACT</label><input type="text" id="contactName" placeholder="Enter Contact" value="Marcus Thompson"></div>
+            <div class="field-group"><label>CATEGORY</label><select id="category"><option>Top 20 large cheques</option><option>Top 20 small cheques</option><option>Farm Club</option><option>Individuals</option><option>PM Proposal</option><option selected>Strategy Proposal</option><option>HR Proposal</option><option>Information and Technology</option><option>Other</option></select></div>
+            <div class="field-group"><label>SOURCE</label><select id="source"><option>Website Search</option><option>Referral</option><option selected>Cold Call/Visit</option><option>Email Marketing</option><option>Network Event</option><option>Social Media</option><option>Google Ads</option><option>Print Media</option></select></div>
+            <div class="field-group"><label>STAGE</label><select id="stage"><option selected>New</option><option>Quote</option><option>Decision</option><option>Submitted</option><option>Won</option><option>Lost</option></select></div>
+            <div class="field-group"><label>REP (OWNER)</label><select id="rep"><option selected>Tshegofatso Dithebe</option><option>Kitso Matshego</option><option>Innolead</option></select></div>
+            <div class="field-group"><label>DATE</label><input type="date" id="quoteDate"></div>
+            <div class="field-group"><label>EXPECTED CLOSE DATE</label><input type="date" id="expectedClose"></div>
+            <div class="field-group"><label>REFERENCE / SUB CATEGORY</label><input type="text" id="reference" placeholder="Sub Category"></div>
+        </div>
+        
+        <div class="inline-group" style="margin-top: 1rem;">
+            <div class="field-group" style="flex:1"><label>DEPARTMENT</label><select id="department"><option>Head Office</option><option>Sales</option><option>Marketing</option></select></div>
+            <div class="field-group" style="flex:1"><label>TEMPLATE</label><select id="template"><option>Default</option><option>Premium</option><option>Enterprise</option></select></div>
+            <div class="field-group" style="flex:0.5"><label>CURRENCY</label><select id="currency"><option selected>BWP</option><option>USD</option><option>EUR</option><option>GBP</option><option>ZAR</option></select></div>
+        </div>
+    </div>
+
+    <!-- Products / Line Items Section -->
+    <div class="products-section">
+        <div class="section-title"><i class="fas fa-boxes"></i> Import Products</div>
+        <div class="table-wrapper">
+            <table class="items-table" id="itemsTable">
+                <thead>
+                    <tr><th>Part No</th><th>Description</th><th>Unit Cost</th><th>Markup%</th><th>Unit Sell</th><th>Quantity</th><th>Total Sell</th><th>Total GP</th><th style="width:30px"></th</tr>
+                </thead>
+                <tbody id="itemsTableBody">
+                    <!-- Dynamic rows -->
+                </tbody>
+            </table>
+        </div>
+        <button class="add-row-btn" id="addRowBtn"><i class="fas fa-plus-circle"></i> Add a new line</button>
+        <div style="margin-top: 0.8rem; text-align: right;"><button class="add-row-btn" style="width: auto; padding: 0.4rem 1rem;" id="insertFromPricelistBtn"><i class="fas fa-database"></i> Insert from Pricelist</button></div>
+    </div>
+
+    <!-- Totals Panel -->
+    <div class="totals-panel">
+        <div class="totals-grid">
+            <div class="total-row discount-row">
+                <span>Total Discount %</span>
+                <input type="number" id="globalDiscountPct" step="0.1" value="0" style="width:100px; text-align:right;"> 
+                <span id="discountAmountLabel">0.00</span>
+            </div>
+            <div class="total-row"><span>Sub Total</span><span id="subTotalAmount">0.00</span></div>
+            <div class="total-row"><span>VAT Amount (14%)</span><span id="vatAmount">0.00</span></div>
+            <div class="total-row grand"><span>Grand Total [<span id="currencySymbol">BWP</span>]</span><strong id="grandTotalAmount">0.00</strong></div>
+        </div>
+    </div>
+</main>
+
+<div id="toastContainer" class="toast-container"></div>
+
+<script>
+    // ========== QUOTATION MANAGER WITH DYNAMIC PRODUCT ROWS ==========
+    (function() {
+        // DOM elements
+        const tbody = document.getElementById('itemsTableBody');
+        const addBtn = document.getElementById('addRowBtn');
+        const saveBtn = document.getElementById('saveQuotationBtn');
+        const globalDiscountInput = document.getElementById('globalDiscountPct');
+        const subTotalSpan = document.getElementById('subTotalAmount');
+        const vatSpan = document.getElementById('vatAmount');
+        const grandSpan = document.getElementById('grandTotalAmount');
+        const discountAmountSpan = document.getElementById('discountAmountLabel');
+        const currencySelect = document.getElementById('currency');
+        const currencySymbolSpan = document.getElementById('currencySymbol');
+        
+        // Store line items data
+        let lineItems = [];
+        let nextId = 1;
+        
+        // Helper: calculate Unit Sell = Unit Cost * (1 + Markup/100)
+        function calcUnitSell(unitCost, markupPct) {
+            return unitCost * (1 + markupPct / 100);
+        }
+        
+        // Helper: calculate Total Sell = Unit Sell * Quantity
+        // Helper: Total GP = (Unit Sell - Unit Cost) * Quantity
+        function updateRowCalculations(row, item) {
+            const unitCost = parseFloat(row.unitCost) || 0;
+            const markup = parseFloat(row.markupPct) || 0;
+            const qty = parseFloat(row.quantity) || 0;
+            const unitSell = unitCost * (1 + markup / 100);
+            const totalSell = unitSell * qty;
+            const totalGP = (unitSell - unitCost) * qty;
+            
+            row.unitSell = unitSell;
+            row.totalSell = totalSell;
+            row.totalGP = totalGP;
+            
+            // Update DOM cells if present
+            const cells = row.domCells;
+            if(cells) {
+                cells.unitSell.innerText = unitSell.toFixed(2);
+                cells.totalSell.innerText = totalSell.toFixed(2);
+                cells.totalGP.innerText = totalGP.toFixed(2);
+            }
+            return { unitSell, totalSell, totalGP };
+        }
+        
+        // Render entire table from lineItems array
+        function renderTable() {
+            tbody.innerHTML = '';
+            lineItems.forEach((item, idx) => {
+                const tr = document.createElement('tr');
+                // Part No
+                const tdPart = document.createElement('td');
+                const partInput = document.createElement('input');
+                partInput.type = 'text';
+                partInput.value = item.partNo || '';
+                partInput.placeholder = 'Enter Part No';
+                partInput.addEventListener('input', (e) => { item.partNo = e.target.value; });
+                tdPart.appendChild(partInput);
+                // Description
+                const tdDesc = document.createElement('td');
+                const descInput = document.createElement('input');
+                descInput.value = item.description || '';
+                descInput.placeholder = 'Enter Description';
+                descInput.addEventListener('input', (e) => { item.description = e.target.value; });
+                tdDesc.appendChild(descInput);
+                // Unit Cost
+                const tdCost = document.createElement('td');
+                const costInput = document.createElement('input');
+                costInput.type = 'number';
+                costInput.step = '0.01';
+                costInput.value = item.unitCost;
+                costInput.addEventListener('input', (e) => { item.unitCost = parseFloat(e.target.value) || 0; recalcAndRefreshRow(item, idx); });
+                tdCost.appendChild(costInput);
+                // Markup%
+                const tdMarkup = document.createElement('td');
+                const markupInput = document.createElement('input');
+                markupInput.type = 'number';
+                markupInput.step = '0.1';
+                markupInput.value = item.markupPct;
+                markupInput.addEventListener('input', (e) => { item.markupPct = parseFloat(e.target.value) || 0; recalcAndRefreshRow(item, idx); });
+                tdMarkup.appendChild(markupInput);
+                // Unit Sell (display)
+                const tdUnitSell = document.createElement('td');
+                const unitSellSpan = document.createElement('span');
+                unitSellSpan.className = 'unit-sell-val';
+                tdUnitSell.appendChild(unitSellSpan);
+                // Quantity
+                const tdQty = document.createElement('td');
+                const qtyInput = document.createElement('input');
+                qtyInput.type = 'number';
+                qtyInput.step = '1';
+                qtyInput.value = item.quantity;
+                qtyInput.addEventListener('input', (e) => { item.quantity = parseFloat(e.target.value) || 0; recalcAndRefreshRow(item, idx); });
+                tdQty.appendChild(qtyInput);
+                // Total Sell
+                const tdTotalSell = document.createElement('td');
+                const totalSellSpan = document.createElement('span');
+                tdTotalSell.appendChild(totalSellSpan);
+                // Total GP
+                const tdTotalGP = document.createElement('td');
+                const totalGPSpan = document.createElement('span');
+                tdTotalGP.appendChild(totalGPSpan);
+                // Delete button
+                const tdDel = document.createElement('td');
+                tdDel.className = 'delete-row';
+                tdDel.innerHTML = '<i class="fas fa-trash-alt"></i>';
+                tdDel.addEventListener('click', () => { removeRow(idx); });
+                
+                tr.appendChild(tdPart);
+                tr.appendChild(tdDesc);
+                tr.appendChild(tdCost);
+                tr.appendChild(tdMarkup);
+                tr.appendChild(tdUnitSell);
+                tr.appendChild(tdQty);
+                tr.appendChild(tdTotalSell);
+                tr.appendChild(tdTotalGP);
+                tr.appendChild(tdDel);
+                tbody.appendChild(tr);
+                
+                // store DOM references
+                item.domCells = {
+                    unitSell: unitSellSpan,
+                    totalSell: totalSellSpan,
+                    totalGP: totalGPSpan
+                };
+                // recalc row initially
+                recalcAndRefreshRow(item, idx);
+            });
+            updateTotals();
+        }
+        
+        function recalcAndRefreshRow(item, idx) {
+            const { unitSell, totalSell, totalGP } = updateRowCalculations(item, item);
+            if(item.domCells) {
+                item.domCells.unitSell.innerText = unitSell.toFixed(2);
+                item.domCells.totalSell.innerText = totalSell.toFixed(2);
+                item.domCells.totalGP.innerText = totalGP.toFixed(2);
+            }
+            updateTotals();
+        }
+        
+        function removeRow(index) {
+            lineItems.splice(index, 1);
+            renderTable();
+        }
+        
+        function addNewRow() {
+            const newItem = {
+                id: nextId++,
+                partNo: '',
+                description: '',
+                unitCost: 0,
+                markupPct: 0,
+                quantity: 1,
+                unitSell: 0,
+                totalSell: 0,
+                totalGP: 0
+            };
+            lineItems.push(newItem);
+            renderTable();
+        }
+        
+        // Calculate global totals with discount
+        function computeTotals() {
+            let totalBeforeDiscount = 0;
+            for(let item of lineItems) {
+                totalBeforeDiscount += (item.totalSell || 0);
+            }
+            const discountPct = parseFloat(globalDiscountInput.value) || 0;
+            const discountAmount = totalBeforeDiscount * (discountPct / 100);
+            const subTotal = totalBeforeDiscount - discountAmount;
+            const vatAmount = subTotal * 0.14;
+            const grandTotal = subTotal * 1.14;
+            return { totalBeforeDiscount, discountAmount, subTotal, vatAmount, grandTotal };
+        }
+        
+        function updateTotals() {
+            const { discountAmount, subTotal, vatAmount, grandTotal } = computeTotals();
+            discountAmountSpan.innerText = discountAmount.toFixed(2);
+            subTotalSpan.innerText = subTotal.toFixed(2);
+            vatSpan.innerText = vatAmount.toFixed(2);
+            grandSpan.innerText = grandTotal.toFixed(2);
+        }
+        
+        // Insert dummy from pricelist example
+        function insertFromPricelist() {
+            const demoProducts = [
+                { part: 'PRD-100', desc: 'Leadership Course', cost: 2500, markup: 15 },
+            ];
+            for(let prod of demoProducts) {
+                lineItems.push({
+                    id: nextId++,
+                    partNo: prod.part,
+                    description: prod.desc,
+                    unitCost: prod.cost,
+                    markupPct: prod.markup,
+                    quantity: 1,
+                    unitSell: 0,
+                    totalSell: 0,
+                    totalGP: 0
+                });
+            }
+            renderTable();
+            showToast("3 products added from pricelist", "success");
+        }
+        
+        // Save quotation (console + local storage + toast)
+        function saveQuotation() {
+            const contact = document.getElementById('contactName').value;
+            const category = document.getElementById('category').value;
+            const source = document.getElementById('source').value;
+            const stage = document.getElementById('stage').value;
+            const rep = document.getElementById('rep').value;
+            const quoteDate = document.getElementById('quoteDate').value;
+            const expectedClose = document.getElementById('expectedClose').value;
+            const reference = document.getElementById('reference').value;
+            const department = document.getElementById('department').value;
+            const template = document.getElementById('template').value;
+            const currency = document.getElementById('currency').value;
+            
+            if(!contact) { showToast("Please enter contact name", "error"); return; }
+            if(lineItems.length === 0) { showToast("Add at least one product line", "error"); return; }
+            
+            const { subTotal, vatAmount, grandTotal, discountAmount, totalBeforeDiscount } = computeTotals();
+            const globalDiscount = parseFloat(globalDiscountInput.value) || 0;
+            
+            const quotationData = {
+                id: Date.now(),
+                contact, category, source, stage, rep, quoteDate, expectedClose, reference, department, template, currency,
+                lineItems: lineItems.map(item => ({ ...item })),
+                summary: { totalBeforeDiscount, discountPct: globalDiscount, discountAmount, subTotal, vatAmount, grandTotal },
+                createdAt: new Date().toISOString()
+            };
+            
+            // Save to localStorage (quotations list)
+            let allQuotes = JSON.parse(localStorage.getItem('innolead_quotations_list') || '[]');
+            allQuotes.unshift(quotationData);
+            localStorage.setItem('innolead_quotations_list', JSON.stringify(allQuotes));
+            
+            console.log("Saved Quotation:", quotationData);
+            showToast(`Quotation saved! Grand Total: ${currency} ${grandTotal.toFixed(2)}`, "success");
+            
+            // Optional: reset for new quote? We'll keep data but user can clear manually.
+        }
+        
+        function showToast(msg, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.innerHTML = `<i class="fas ${type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'}"></i> ${msg}`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.animation = 'slideOut 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+        
+        // Event Listeners
+        addBtn.addEventListener('click', addNewRow);
+        saveBtn.addEventListener('click', saveQuotation);
+        document.getElementById('insertFromPricelistBtn').addEventListener('click', insertFromPricelist);
+        globalDiscountInput.addEventListener('input', () => updateTotals());
+        currencySelect.addEventListener('change', () => { currencySymbolSpan.innerText = currencySelect.value; updateTotals(); });
+        
+        // Initialize date fields
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('quoteDate').value = today;
+        const futureDate = new Date();
+        futureDate.setMonth(futureDate.getMonth() + 3);
+        document.getElementById('expectedClose').value = futureDate.toISOString().split('T')[0];
+        document.getElementById('reference').value = "Digital Transformation";
+        
+        // Add three default rows as per design inspiration
+        lineItems.push({ id: nextId++, partNo: 'CRS-101', description: 'Executive Leadership Program', unitCost: 3200, markupPct: 25, quantity: 1, unitSell: 0, totalSell: 0, totalGP: 0 });
+        lineItems.push({ id: nextId++, partNo: 'CRS-202', description: 'Data Strategy Workshop', unitCost: 1800, markupPct: 20, quantity: 2, unitSell: 0, totalSell: 0, totalGP: 0 });
+        renderTable();
+        
+        // navbar scroll effect
+        const nav = document.getElementById('mainNav');
+        window.addEventListener('scroll', () => { if(window.scrollY > 20) nav.classList.add('scrolled'); else nav.classList.remove('scrolled'); });
+    })();
+</script>
+</body>
+</html>
